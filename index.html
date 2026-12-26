@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jagged frontier city</title>
+<meta name="claude:search" content="A 3D city in the style of Manhattan where each of 18,838 buildings is one task from an American job, colored by how much work an AI left for a person. Tall buildings mark low AI penetration, or high at the press of a button. People zoom in to read roofs and walls, search for an occupation, or fly through the streets as a hawk with the arrow keys. Yellow cabs, wide avenues, black station signs. A city-shaped version of the map called The jagged frontier, mapped.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Inter+Tight:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#dfe6e2,#0d1a22);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#4a4a4a,#b9c0c3);--card:light-dark(#ffffff,#111);--rule:light-dark(#d9d9d6,#34393c);--wash:light-dark(#f0efeb,#23282b);--link:light-dark(#a3156a,#ff8cc6);--on:light-dark(#111,#f4f4f4);--off:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 15px/1.45 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ink{touch-action:none;cursor:grab;outline:none}#ink:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:start}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+a,.trail button{color:var(--link)}
+.block{position:fixed;background:var(--card);border-radius:4px;box-shadow:0 1px 2px #0003,0 8px 28px #0002}
+/* the station sign: black, with a white line near its upper edge */
+.sign{background:#111;color:#fff;padding:18px 18px 12px;border-radius:4px 4px 0 0;position:relative}
+.sign::before{content:"";position:absolute;inset:6px 0 auto;height:2px;background:#fff}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
+#side{left:16px;top:16px;bottom:16px;width:318px;display:flex;flex-direction:column;max-height:max-content}
+#more{overflow:auto;overscroll-behavior:contain;padding:0 18px 14px}#more>summary{display:none}
+#lede{margin:12px 0 0}#wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#111;color:#fff;padding:14px 18px;margin:0;border-radius:4px;font-variant-numeric:tabular-nums}#wait a{color:#ff8cc6}
+h2{font-size:15px;line-height:1.25;margin:16px 0 7px;font-weight:700}h3{font-size:15px;margin:20px 0 6px;font-weight:700}
+.seg{display:flex;background:var(--wash);border-radius:4px;margin-top:6px;padding:2px}.seg button{flex:1 1 auto;text-align:center;padding:7px 6px;border-radius:3px;font-size:14px;line-height:1.2}.seg [aria-pressed=true]{background:var(--on);color:var(--off)}
+.bands{display:grid;margin-inline:-6px}.bands button{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:5px 6px;border-radius:3px;font-size:14.5px}.bands button:hover,.rows button:hover,#hits button:hover,#hits [aria-selected=true]{background:var(--wash)}.bands [aria-pressed=false]{opacity:.42}.bands b,.rows b{font-weight:600;font-variant-numeric:tabular-nums}
+.dot{display:block;width:14px;height:18px;border:1px solid light-dark(#0003,#fff4);flex:none}
+.small{font-size:13.5px;color:var(--soft);margin:8px 0 0}
+#how{display:block;width:100%;height:auto;margin-top:4px}#how text{font:500 12.5px "Inter Tight",Helvetica,Arial,sans-serif;fill:var(--ink)}#how .t{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;font-weight:800;fill:#fff}#how path{stroke:var(--soft);fill:none}
+#find{left:50%;top:16px;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));z-index:3}#q{width:100%;height:44px;border:0;background:none;padding:0 14px;font-size:16px;border-radius:4px}#q::placeholder{color:var(--soft)}#hits{max-height:min(440px,60vh);overflow:auto;border-top:1px solid var(--rule);padding:4px}#hits button{display:flex;gap:9px;width:100%;padding:8px 10px;border-radius:3px;line-height:1.25;align-items:center}#hits p{margin:10px}
+small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+#zoom{right:16px;bottom:16px;display:grid;grid-template-columns:44px 44px;overflow:hidden}#zoom button{height:44px;text-align:center;font-size:20px;font-weight:600}#zoom button:hover{background:var(--wash)}#zall{grid-column:1/3;border-bottom:1px solid var(--rule);font-size:15px!important}#zoom svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2}
+#panel{right:16px;top:16px;bottom:166px;width:392px;display:flex;z-index:2}#panel-body{overflow:auto;padding:16px 18px 20px;width:100%;overscroll-behavior:contain;overflow-wrap:break-word}#panel-close{position:absolute;right:4px;top:4px;width:44px;height:44px;text-align:center;font-size:24px;background:var(--card);border-radius:4px}
+#panel h2{font-size:24px;line-height:1.12;margin:8px 0 10px}#panel p{margin:8px 0}#panel ul:not(.rows){padding-inline-start:18px;margin:6px 0}#panel li{margin:6px 0}.quiet{color:var(--soft)}
+.trail{margin:0 36px 0 0!important;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px}.trail button{text-decoration:underline;text-underline-offset:2px;padding:4px 0}
+.result{border:1px solid var(--rule);display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:3px;font-size:16px}.result::before{content:"";width:22px;height:28px;background:var(--c);flex:none}
+dl{margin:10px 0;display:grid;gap:5px}dl div{display:grid;grid-template-columns:9.5em 1fr;gap:10px}dt{color:var(--soft)}dd{margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{padding:5px 4px;text-align:end;border-bottom:1px solid var(--rule);font-weight:500}th:first-child{text-align:start}thead th{color:var(--soft)}tr.on>*{background:var(--wash);font-weight:700}
+.rows{list-style:none;margin:0 -8px;padding:0}.rows li{margin:0!important}.rows button{display:grid;grid-template-columns:16px 1fr auto;gap:9px;width:100%;padding:7px 8px;border-radius:3px;line-height:1.28;align-items:center}
+#tip{position:fixed;left:0;top:0;z-index:4;pointer-events:none;background:#111;color:#fff;padding:9px 12px;border-radius:3px;max-width:320px;line-height:1.3;font-size:14.5px}#tip span{display:block;margin-top:3px}#tip small{color:#c4c4c4;margin-top:2px}
+#fly{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:11px;background:var(--on);color:var(--off);border-radius:4px;font-weight:700;font-size:16px}#fly svg{width:40px;height:17px}
+.tall{display:flex;gap:12px;align-items:center;margin-top:8px;font-size:14px}.tall input{flex:1;accent-color:var(--on);height:28px;margin:0}
+.ranks{display:grid;margin-inline:-6px}.ranks button{display:grid;grid-template-columns:8.6em 1fr 2.6em;gap:8px;align-items:center;padding:3px 6px;border-radius:3px;font-size:14px;line-height:1.3}.ranks button:hover{background:var(--wash)}.ranks i{height:9px;background:var(--wash)}.ranks u{display:block;height:100%;background:var(--on)}.ranks b{text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+.flying #ink{outline:0}.flying #side,.flying #find,.flying #zoom,.flying #panel{display:none}#hud-bar{left:16px;top:16px;display:flex;flex-wrap:wrap;align-items:center;background:#111;color:#fff;max-width:calc(100vw - 32px)}#hud-bar button{padding:12px 16px;min-height:44px;font-weight:700;border-inline-end:1px solid #444}#hud-bar button:hover{background:#333}#hud-where{margin:0;padding:10px 16px}
+#hud-keys{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);margin:0;background:#111;color:#ddd;padding:10px 14px;border-radius:4px;font-size:14px;white-space:nowrap;pointer-events:none}kbd{font:600 13px "Inter Tight",Arial,sans-serif;color:#fff;border:1px solid #777;border-radius:3px;padding:2px 6px;margin-inline:9px 2px}kbd+kbd{margin-inline-start:0}#hud-keys kbd:first-child{margin-inline-start:0}
+#pad,#stay{display:none;touch-action:none}#pad button,#stay{background:#111c;color:#fff;border-radius:6px;text-align:center;font-size:24px;user-select:none;-webkit-user-select:none;touch-action:none}
+@media(pointer:coarse){#hud-keys{display:none}#pad{position:fixed;right:16px;bottom:20px;display:grid;grid-template-columns:repeat(3,58px);grid-auto-rows:58px;gap:6px}#pad :first-child{grid-column:2}#pad :nth-child(2){grid-column:1}#stay{display:block;position:fixed;left:16px;bottom:20px;width:92px;height:58px;font-size:17px;font-weight:700}}
+@media(max-width:1000px){#hud-keys{white-space:normal;width:calc(100vw - 32px);line-height:1.9;text-align:center}}
+@media(max-width:1100px) and (min-width:821px){#side{width:280px}#panel{width:340px}#find{left:312px;transform:none;width:240px}}
+@media(max-width:820px){#side{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:calc(100% - 90px)}.sign{padding:14px 12px 8px}h1{font-size:22px}#more>summary{display:block;position:absolute;right:6px;top:9px;color:#fff;padding:9px 10px;font-weight:700;cursor:pointer;list-style:none}#more>summary::-webkit-details-marker{display:none}#more{padding:0 12px}#more[open]{padding-bottom:12px}#side{position:fixed}#find{top:auto;bottom:16px;left:8px;transform:none;width:calc(100vw - 122px)}#find{display:flex;flex-direction:column-reverse}#hits{border-top:0;border-bottom:1px solid var(--rule);max-height:50vh}#zoom{right:8px;bottom:16px}#zoom button:not(#zall):not(#left):not(#right){display:none}#zall{border:0}#zoom #left,#zoom #right{display:none}#zall{width:88px}#panel{left:8px;right:8px;width:auto;top:auto;bottom:70px;height:52%}}
+@media(max-height:620px) and (min-width:821px){#panel{bottom:16px;right:122px}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="ink" tabindex="0" role="application" aria-label="A city of 18,838 buildings, one for each task. Arrow keys move, plus and minus zoom, shift with the arrow keys turns and tilts. Use the search box to go to an occupation or a task; its facts open as text."></canvas>
+<header id="side" class="block">
+  <div class="sign"><h1>Jagged frontier city</h1></div>
+  <details id="more" open><summary>Key</summary>
+    <p id="lede">Each building is one of the 18,838 tasks that make up American jobs. Its color shows how much of the work an AI left for a person.</p>
+    <button type="button" id="fly"><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M1 7C9 1 17 4 21 9l3-2 3 2C31 4 39 1 47 7c-7-2-13 1-17 7l-6 5-6-5C14 8 8 5 1 7z" fill="currentColor"/></svg>Fly as a hawk</button>
+    <div id="key"></div>
+    <h2>How to read a building</h2>
+    <svg id="how" viewBox="0 0 282 196" role="img" aria-label="A building’s name and result stand on its roof and at the top of its walls. The tower with windows under the sign shows AI penetration. As the page opens, the taller the tower, the lower the AI penetration. White and cream buildings are tasks that were not tried.">
+      <polygon points="20,30 78,30 92,16 34,16" fill="#3fa796"/><rect x="20" y="30" width="58" height="150" fill="#3a9b8b"/><polygon points="78,30 92,16 92,166 78,180" fill="#2f8577"/>
+      <text class="t" x="25" y="43" font-size="9.5" style="font-size:9.5px">Name of</text><text class="t" x="25" y="53" style="font-size:9.5px">the task</text><text class="t" x="25" y="68" style="font-size:11px">20 min left</text>
+      <g id="panes"></g>
+      <path d="M96 44H118M96 116H118"/><text x="122" y="40">The sign: name, result</text><text x="122" y="55">and details of one task</text><text x="122" y="106">The tower under it: AI</text><text x="122" y="121">penetration, set by the</text><text x="122" y="136">switch at the top</text>
+      <polygon points="122,172 144,172 150,166 128,166" fill="#fdfcf8" stroke="#999" stroke-width=".7"/><rect x="122" y="172" width="22" height="14" fill="#f1ede2" stroke="#999" stroke-width=".7"/><polygon points="144,172 150,166 150,180 144,186" fill="#ddd6c4" stroke="#999" stroke-width=".7"/><text x="156" y="182">White, cream: not tried</text>
+    </svg>
+    <p class="small">Avenues separate job families, roads separate occupations. Downtown, at the pointed end, most work is at a computer; uptown it is hands-on. Park, piers, trees and cabs carry no data.</p>
+    <p class="small">Drag to move, scroll to zoom, right-drag to turn. Towers step down as you zoom in, so that signs behind them can be read. All data and texts come from <a href="https://jagged-frontier-map.netlify.app/" target="_blank" rel="noopener">The jagged frontier, mapped</a>, a work in progress. Minutes and hours are estimates by AI judges.</p>
+  </details>
+</header>
+<div id="find" class="block" role="search"><input id="q" type="search" placeholder="Find an occupation or a task" aria-label="Find an occupation or a task" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits"><div id="hits" role="listbox" hidden></div></div>
+<div id="zoom" class="block" role="group" aria-label="View"><button type="button" id="zall">All</button><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M5 9a8 8 0 1 1-1 6M5 3v6h6"/></svg></button><button type="button" id="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M19 9a8 8 0 1 0 1 6M19 3v6h-6"/></svg></button></div>
+<aside id="panel" class="block" hidden aria-live="polite"><div id="panel-body" tabindex="-1"></div><button type="button" id="panel-close" aria-label="Close">×</button></aside>
+<div id="hud" hidden>
+  <div id="hud-bar" class="block"><button type="button" id="land">Land</button><button type="button" id="hud-top" aria-label="Switch what tall buildings show"></button><p id="hud-where" aria-live="off"></p></div>
+  <p id="hud-keys"><kbd>←</kbd><kbd>→</kbd> turn <kbd>↑</kbd> climb <kbd>↓</kbd> dive <kbd>Space</kbd> hover <kbd>Shift</kbd> faster <kbd>Enter</kbd> open the building ahead <kbd>I</kbd> invert heights <kbd>Esc</kbd> land</p>
+  <div id="pad"><button type="button" data-hold="u" aria-label="Climb">↑</button><button type="button" data-hold="l" aria-label="Turn left">←</button><button type="button" data-hold="d" aria-label="Dive">↓</button><button type="button" data-hold="r" aria-label="Turn right">→</button></div><button type="button" id="stay" data-hold="h">Hover</button>
+</div>
+<div id="tip" hidden></div>
+<p id="wait" role="status">Building the city</p>
+<script>document.getElementById('panes').innerHTML = Array.from({ length: 32 }, (_, k) => `<rect x="${25 + (k % 4) * 12.5}" y="${84 + (k >> 2) * 12}" width="8" height="8" fill="#25564f"/>`).join('');</script>
+<script src="gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
