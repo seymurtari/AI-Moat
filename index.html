@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Jagged frontier city</title>
-<meta name="claude:search" content="A 3D city in the style of Manhattan where each of 18,838 buildings is one task from an American job, colored by how much work an AI left for a person. Tall buildings mark low AI penetration, or high at the press of a button. People zoom in to read roofs and walls, search for an occupation, or fly through the streets as a hawk with the arrow keys. Yellow cabs, wide avenues, black station signs. A city-shaped version of the map called The jagged frontier, mapped.">
+<meta name="claude:search" content="A 3D city in the style of Manhattan where each of 18,838 buildings is one task from an American job, colored by how much work an AI left for a person. Tall buildings mark low AI penetration, or high at the press of a button. Untested tasks are round towers of glass. People zoom in to read roofs and walls, search for an occupation, or fly through the streets as a hawk with the arrow keys. Yellow cabs, wide avenues, black station signs. A city-shaped version of the map called The jagged frontier, mapped.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Inter+Tight:wght@500;600;700&display=swap">
@@ -31,7 +31,7 @@ h2{font-size:15px;line-height:1.25;margin:16px 0 7px;font-weight:700}h3{font-siz
 .seg{display:flex;background:var(--wash);border-radius:4px;margin-top:6px;padding:2px}.seg button{flex:1 1 auto;text-align:center;padding:7px 6px;border-radius:3px;font-size:14px;line-height:1.2}.seg [aria-pressed=true]{background:var(--on);color:var(--off)}
 .bands{display:grid;margin-inline:-6px}.bands button{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:5px 6px;border-radius:3px;font-size:14.5px}.bands button:hover,.rows button:hover,#hits button:hover,#hits [aria-selected=true]{background:var(--wash)}.bands [aria-pressed=false]{opacity:.42}.bands b,.rows b{font-weight:600;font-variant-numeric:tabular-nums}
 .dot{display:block;width:14px;height:18px;border:1px solid light-dark(#0003,#fff4);flex:none}
-.tower{align-self:end;width:14px}.bands button{min-height:36px}
+.round{border-radius:7px 7px 2px 2px;opacity:.72;border-color:light-dark(#0007,#fff9)}.tower{align-self:end;width:14px}.bands button{min-height:36px}
 .small{font-size:13.5px;color:var(--soft);margin:8px 0 0}
 #how{display:block;width:100%;height:auto;margin-top:4px}#how text{font:500 12.5px "Inter Tight",Helvetica,Arial,sans-serif;fill:var(--ink)}#how .t{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;font-weight:800;fill:#fff}#how path{stroke:var(--soft);fill:none}
 #find{left:50%;top:16px;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));z-index:3}#q{width:100%;height:44px;border:0;background:none;padding:0 14px;font-size:16px;border-radius:4px}#q::placeholder{color:var(--soft)}#hits{max-height:min(440px,60vh);overflow:auto;border-top:1px solid var(--rule);padding:4px}#hits button{display:flex;gap:9px;width:100%;padding:8px 10px;border-radius:3px;line-height:1.25;align-items:center}#hits p{margin:10px}
@@ -68,12 +68,12 @@ dl{margin:10px 0;display:grid;gap:5px}dl div{display:grid;grid-template-columns:
     <button type="button" id="fly"><svg viewBox="0 0 48 20" aria-hidden="true"><path d="M1 7C9 1 17 4 21 9l3-2 3 2C31 4 39 1 47 7c-7-2-13 1-17 7l-6 5-6-5C14 8 8 5 1 7z" fill="currentColor"/></svg>Fly as a hawk</button>
     <div id="key"></div>
     <h2>How to read a building</h2>
-    <svg id="how" viewBox="0 0 282 196" role="img" aria-label="A building’s name and result stand on its roof and at the top of its walls. The height of the tower under the sign follows its color. As the page opens, the less an AI can replace the person, the taller the building. White and cream buildings are tasks that were not tried.">
+    <svg id="how" viewBox="0 0 282 196" role="img" aria-label="A building’s name and result stand on its roof and at the top of its walls. The height of the tower under the sign follows its color. As the page opens, the less an AI can replace the person, the taller the building. Round buildings of glass are tasks that were not tried.">
       <polygon points="20,30 78,30 92,16 34,16" fill="#3fa796"/><rect x="20" y="30" width="58" height="150" fill="#3a9b8b"/><polygon points="78,30 92,16 92,166 78,180" fill="#2f8577"/>
       <text class="t" x="25" y="43" font-size="9.5" style="font-size:9.5px">Name of</text><text class="t" x="25" y="53" style="font-size:9.5px">the task</text><text class="t" x="25" y="68" style="font-size:11px">20 min left</text>
       <g id="panes"></g>
       <path d="M96 44H118M96 116H118"/><text x="122" y="40">The sign: name, result</text><text x="122" y="55">and details of one task</text><text x="122" y="106">The tower under it: as</text><text x="122" y="121">tall as its color stands</text><text x="122" y="136">in the key above</text>
-      <polygon points="122,172 144,172 150,166 128,166" fill="#fdfcf8" stroke="#999" stroke-width=".7"/><rect x="122" y="172" width="22" height="14" fill="#f1ede2" stroke="#999" stroke-width=".7"/><polygon points="144,172 150,166 150,180 144,186" fill="#ddd6c4" stroke="#999" stroke-width=".7"/><text x="156" y="182">White, cream: not tried</text>
+      <path d="M122 158v24a11 4 0 0 0 22 0v-24" style="fill:#fdfcf8;fill-opacity:.45;stroke:#888"/><ellipse cx="133" cy="158" rx="11" ry="4" fill="#fdfcf8" stroke="#888"/><text x="152" y="170">Round, of glass:</text><text x="152" y="185">task not tried</text>
     </svg>
     <p class="small">Avenues separate job families, roads separate occupations. Downtown, at the pointed end, most work is at a computer; uptown it is hands-on. Park, piers, trees and cabs carry no data.</p>
     <p class="small">Drag to move, scroll to zoom, right-drag to turn. Towers step down as you zoom in, so that signs behind them can be read. All data and texts come from <a href="https://jagged-frontier-map.netlify.app/" target="_blank" rel="noopener">The jagged frontier, mapped</a>, a work in progress. Minutes and hours are estimates by AI judges.</p>
