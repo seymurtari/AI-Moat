@@ -20,7 +20,8 @@ function curl(s) {
 }
 
 /* ---------- the plan ---------- */
-const PITCH = 1, ROAD = 1.5, ROW = 2 * PITCH + ROAD, ROWS = 12, DEPTH = ROWS * ROW - ROAD, AVE = 11 * ROW - 2 * ROAD, AVENUE = DEPTH - AVE; /* two stacked districts share 11 rows; what is left is the avenue between them */
+/* a building is .9 wide: PITCH is the step to the next one along the road, DEEP the step between the two rows of a block */
+const PITCH = 1.6, DEEP = 2, ROAD = 2.6, ROW = 2 * DEEP + ROAD, ROWS = 12, DEPTH = ROWS * ROW - ROAD, AVE = 11 * ROW - 2 * ROAD, AVENUE = DEPTH - AVE; /* two stacked districts share 11 rows; what is left is the avenue between them */
 /* three strips along the island. Along it: from jobs at a computer (downtown) to hands-on jobs (uptown). Across it: from work with people to work with machines */
 const STRIPS = [
   [['11'], ['23', '21'], ['25'], 'park', ['29'], ['39', '31']],
@@ -53,9 +54,9 @@ function settle(f, L, w, x0, z0) {
     const cols = row.reduce((a, j) => a + Math.ceil(cells[j].length / 2), 0), slack = w - row.reduce((a, j) => a + width(j) + ROAD, -ROAD), pitch = PITCH + slack / cols; let x = x0; const z = z0 + r * ROW;
     for (const j of row) {
       const c = [...cells[j]].sort((a, b) => tall(b) - tall(a) || a - b), n = Math.ceil(c.length / 2), back = c.slice(0, n), front = c.slice(n), mix = a => a.map(i => [(Math.imul(i + 1, 2654435761) >>> 0) / 2 ** 32, i]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-      mix(back).forEach((i, k) => { X[i] = x + (k + .5) * pitch; Z[i] = z + .5 * PITCH; });
-      const fr = mix(front), gap = fr.length < n ? j % n : -1; for (let k = 0, m = 0; k < n; k++) { if (k === gap) { lots.push([x + (k + .5) * pitch, z + 1.5 * PITCH]); continue; } const i = fr[m++]; X[i] = x + (k + .5) * pitch; Z[i] = z + 1.5 * PITCH; }
-      block[j] = [x, z, x + n * pitch, z + 2 * PITCH]; x += n * pitch + ROAD;
+      mix(back).forEach((i, k) => { X[i] = x + (k + .5) * pitch; Z[i] = z + .5 * DEEP; });
+      const fr = mix(front), gap = fr.length < n ? j % n : -1; for (let k = 0, m = 0; k < n; k++) { if (k === gap) { lots.push([x + (k + .5) * pitch, z + 1.5 * DEEP]); continue; } const i = fr[m++]; X[i] = x + (k + .5) * pitch; Z[i] = z + 1.5 * DEEP; }
+      block[j] = [x, z, x + n * pitch, z + 2 * DEEP]; x += n * pitch + ROAD;
     }
   });
 }
@@ -94,5 +95,5 @@ put('tasks.json', lines(tasks)); put('city.json', JSON.stringify(city).replace(/
 
 /* checks: every task has a place of its own, inside the block of its occupation, inside the district of its family */
 const grid = new Set(); let bad = 0; for (let i = 0; i < N; i++) { const b = block[M.j[i]], f = fam[M.jobs[M.j[i]].f].box, k = Math.round(X[i] * 50) + ',' + Math.round(Z[i] * 50); if (grid.has(k) || !(X[i] - .45 >= b[0] - 1e-6 && X[i] + .45 <= b[2] + 1e-6 && Z[i] - .5 >= b[1] - 1e-6 && Z[i] + .5 <= b[3] + 1e-6 && b[0] >= f[0] - 1e-6 && b[2] <= f[2] + 1e-6 && b[1] >= f[1] - 1e-6 && b[3] <= f[3] + 1e-6)) bad++; grid.add(k); }
-let near = 9; for (const a of fam) for (const b of fam) if (a !== b) { const dx = Math.max(a.box[0] - b.box[2], b.box[0] - a.box[2]), dz = Math.max(a.box[1] - b.box[3], b.box[1] - a.box[3]); near = Math.min(near, Math.max(dx, dz)); }
+let near = Infinity; for (const a of fam) for (const b of fam) if (a !== b) { const dx = Math.max(a.box[0] - b.box[2], b.box[0] - a.box[2]), dz = Math.max(a.box[1] - b.box[3], b.box[1] - a.box[3]); near = Math.min(near, Math.max(dx, dz)); }
 console.log('buildings', grid.size, 'misplaced', bad, 'narrowest avenue', r2(near));

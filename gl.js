@@ -1,6 +1,6 @@
 'use strict';
 /* The graphics of the city, in plain WebGL 2: ground, shadows, buildings, lettering, trees and cabs. app.js decides what stands where. */
-const CROWN = 1.65, TOWER = 24, HILL = 22, SIDE = .9, FLOOR = 2.6, BAND = .6; /* in flight a band with the names is repeated down the tower, one for every FLOOR.
+const CROWN = 1.65, TOWER = 34, HILL = 32, SIDE = .9, FLOOR = 2.6, BAND = .6; /* in flight a band with the names is repeated down the tower, one for every FLOOR.
     the sign at the top of a graded building; the tallest tower that can stand under a sign; the highest ground a district can stand on; the width of a building */
 const COMMON = `#version 300 es
 precision highp float; precision highp int;
@@ -8,7 +8,7 @@ uniform mat4 u_vp; uniform vec3 u_eye; uniform vec4 u_sel; uniform vec2 u_dir; u
 #define LIFT (u_ex*${(HILL / TOWER).toFixed(4)})
 float rnd(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 /* buildings between the eye and the chosen one step down */
-float low(vec2 p){ if(u_blockk>0.){ vec2 q=p-clamp(p,u_block.xy,u_block.zw); float b=dot(q,u_dir); if(b>.1&&b<16.&&length(q-u_dir*b)<4.) return 1.-.97*u_blockk; } vec2 d=p-u_sel.xy; float a=dot(d,u_dir); float l=length(d-u_dir*a); return (length(d)>.3&&a>-.35&&a<9.&&l<1.15+a*.12)?1.-u_sel.z:1.; }
+float low(vec2 p){ if(u_blockk>0.){ vec2 q=p-clamp(p,u_block.xy,u_block.zw); float b=dot(q,u_dir); if(b>.1&&b<26.&&length(q-u_dir*b)<6.) return 1.-.97*u_blockk; } vec2 d=p-u_sel.xy; float a=dot(d,u_dir); float l=length(d-u_dir*a); return (length(d)>.3&&a>-.35&&a<16.&&l<1.45+a*.12)?1.-u_sel.z:1.; }
 /* and so do those that the eye would bump into */
 float room(vec2 p,float h){ float d=distance(u_eye,vec3(p.x,min(h,u_eye.y),p.y)); return smoothstep(u_room.x,u_room.y,d); }
 float grow(vec2 p){ float t=clamp(u_t*1.7-(p.x/u_isle.x*.5+.5)*.55-rnd(p)*.15,0.,1.); return t*t*(3.-2.*t); }
