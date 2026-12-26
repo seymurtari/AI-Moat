@@ -45,8 +45,8 @@ function rows(jobs, k) {
   const L = Array.from({ length: k }, () => []); jobs.forEach((j, i) => L[best[1][i]].push(j)); return { w: best[0], L };
 }
 const X = new Float64Array(N), Z = new Float64Array(N), block = [], lots = [], parks = [], lens = [];
-/* the share of a task's time that stays with a person decides the height. The taller building of a pair stands at the back, so both names can be read */
-const tall = i => { const r = R.e[M.id[i]]; return r ? r[8] / 60 / r[6] : M.k[i] === 0 ? .01 : M.k[i] === 1 ? 1 - Math.max(0, O.s.charCodeAt(i) - 96) * .05 : 1; };
+/* the height follows the color: the place in the key, from no human effort needed (0) to not computer work (7). The taller building of a pair stands at the back, so both names can be read */
+const tall = i => { const r = R.e[M.id[i]]; return r ? r[8] < .05 ? 0 : r[8] < 15.5 ? 1 : r[8] < 45.5 ? 2 : r[8] < 120.5 ? 3 : 4 : 5 + M.k[i]; };
 function settle(f, L, w, x0, z0) {
   f.box = [x0, z0, x0 + w, z0 + L.length * ROW - ROAD];
   L.forEach((row, r) => {
